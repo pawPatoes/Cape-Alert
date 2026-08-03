@@ -22,6 +22,17 @@ jobs:
 
             const rssURL = "https://www.minecraft.net/en-us/feeds/community-content/rss";
 
+            const keywords = [
+              "cape",
+              "twitch drop",
+              "tiktok",
+              "reward",
+              "event",
+              "minecraft live",
+              "redeem",
+              "cosmetic"
+            ];
+
             function getRSS(url) {
               return new Promise((resolve, reject) => {
                 https.get(url, res => {
@@ -38,6 +49,10 @@ jobs:
             const items = [
               ...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)
             ];
+
+            let capeFound = false;
+            let foundTitle = "";
+            let foundLink = "";
 
             for (const match of items) {
 
@@ -85,52 +100,98 @@ jobs:
                 score += 1;
 
 
-              if (score < 5) {
-                continue;
+              if (score >= 5) {
+                capeFound = true;
+                foundTitle = title;
+                foundLink = link;
+                break;
               }
+            }
 
 
-              const issues =
-                await github.rest.issues.listForRepo({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  state: "all"
-                });
+            const issues =
+              await github.rest.issues.listForRepo({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: "all"
+              });
 
+
+            if (capeFound) {
 
               const duplicate =
                 issues.data.some(issue =>
                   issue.body &&
-                  issue.body.includes(link)
+                  issue.body.includes(foundLink)
                 );
 
 
-              if (duplicate) {
-                continue;
+              if (!duplicate) {
+
+                const youtube =
+                  "https://www.youtube.com/results?search_query=minecraft+new+cape+obtainment+method";
+
+
+                await github.rest.issues.create({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  title: "New cape (possibly?)",
+
+                  labels: [
+                    "Cape Found"
+                  ],
+
+                  body: [
+                    "# New cape (possibly?)",
+                    "",
+                    "A possible official Minecraft cape announcement was detected.",
+                    "",
+                    "Article: " + foundTitle,
+                    "",
+                    "Minecraft news link: " + foundLink,
+                    "",
+                    "YouTube tutorial link: " + youtube,
+                    "",
+                    "Checked at: " + new Date().toISOString(),
+                    "",
+                    "---",
+                    "Automatically detected by the Minecraft cape tracker."
+                  ].join("\n")
+                });
+
               }
 
-
-              const youtube =
-                "https://www.youtube.com/results?search_query=minecraft+new+cape+obtainment+method";
-
+            } else {
 
               await github.rest.issues.create({
+
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                title: "New cape (possibly?)",
+
+                title: "No cape found",
+
+                labels: [
+                  "No Cape"
+                ],
+
                 body: [
-                  "# New cape (possibly?)",
+                  "# No cape found",
                   "",
-                  "A possible official Minecraft cape announcement was detected.",
+                  "No mention of the cape detection keywords was found.",
                   "",
-                  "Minecraft news link: " + link,
+                  "Keywords checked:",
+                  keywords.join(", "),
                   "",
-                  "YouTube tutorial link: " + youtube,
+                  "Source checked:",
+                  rssURL,
+                  "",
+                  "Checked at:",
+                  new Date().toISOString(),
                   "",
                   "---",
                   "Automatically detected by the Minecraft cape tracker."
                 ].join("\n")
+
               });
 
-              break;
             }
