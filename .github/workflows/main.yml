@@ -1,0 +1,144 @@
+name: New cape (possibly?)
+
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-capes:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Minecraft RSS for cape announcements
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const https = require("https");
+
+            const rssURL =
+              "https://www.minecraft.net/en-us/feeds/community-content/rss";
+
+            function getRSS(url) {
+              return new Promise((resolve, reject) => {
+                https.get(url, res => {
+                  let data = "";
+
+                  res.on("data", chunk => data += chunk);
+                  res.on("end", () => resolve(data));
+                }).on("error", reject);
+              });
+            }
+
+            const xml = await getRSS(rssURL);
+
+            const items = [
+              ...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)
+            ];
+
+            for (const match of items) {
+
+              const item = match[1];
+
+              const titleMatch =
+                item.match(/<title><!\[CDATA\[(.*?)\]\]>/);
+
+              const linkMatch =
+                item.match(/<link>(.*?)<\/link>/);
+
+              if (!titleMatch || !linkMatch)
+                continue;
+
+              const title = titleMatch[1];
+              const link = linkMatch[1];
+
+              const text = item.toLowerCase();
+
+              let score = 0;
+
+              if (text.includes("cape"))
+                score += 5;
+
+              if (text.includes("twitch drop"))
+                score += 5;
+
+              if (text.includes("tiktok"))
+                score += 4;
+
+              if (text.includes("redeem"))
+                score += 4;
+
+              if (text.includes("minecraft live"))
+                score += 4;
+
+              if (text.includes("reward"))
+                score += 2;
+
+              if (text.includes("cosmetic"))
+                score += 2;
+
+              if (text.includes("event"))
+                score += 1;
+
+
+              // Ignore normal update/news articles
+              if (score < 5)
+                continue;
+
+
+              const issues =
+                await github.rest.issues.listForRepo({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  state: "all"
+                });
+
+
+              const duplicate =
+                issues.data.some(issue =>
+                  issue.body &&
+                  issue.body.includes(link)
+                );
+
+
+              if (duplicate)
+                continue;
+
+
+              const youtube =
+                "https://www.youtube.com/results?search_query=minecraft+new+cape+obtainment+method";
+
+
+              await github.rest.issues.create({
+
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+
+                title:
+                  "New cape (possibly?)",
+
+                body:
+`# New cape (possibly?)
+
+A possible official Minecraft cape announcement was detected.
+
+## Minecraft article
+${title}
+
+## Official Minecraft link
+${link}
+
+## YouTube search
+${youtube}
+
+---
+Automatically detected by the Minecraft cape tracker.`
+              });
+
+
+              break;
+            }
