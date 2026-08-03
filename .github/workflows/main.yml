@@ -20,8 +20,7 @@ jobs:
           script: |
             const https = require("https");
 
-            const rssURL =
-              "https://www.minecraft.net/en-us/feeds/community-content/rss";
+            const rssURL = "https://www.minecraft.net/en-us/feeds/community-content/rss";
 
             function getRSS(url) {
               return new Promise((resolve, reject) => {
@@ -50,8 +49,9 @@ jobs:
               const linkMatch =
                 item.match(/<link>(.*?)<\/link>/);
 
-              if (!titleMatch || !linkMatch)
+              if (!titleMatch || !linkMatch) {
                 continue;
+              }
 
               const title = titleMatch[1];
               const link = linkMatch[1];
@@ -85,9 +85,9 @@ jobs:
                 score += 1;
 
 
-              // Ignore normal update/news articles
-              if (score < 5)
+              if (score < 5) {
                 continue;
+              }
 
 
               const issues =
@@ -105,8 +105,9 @@ jobs:
                 );
 
 
-              if (duplicate)
+              if (duplicate) {
                 continue;
+              }
 
 
               const youtube =
@@ -114,31 +115,15 @@ jobs:
 
 
               await github.rest.issues.create({
-
                 owner: context.repo.owner,
                 repo: context.repo.repo,
 
-                title:
-                  "New cape (possibly?)",
+                title: "New cape (possibly?)",
 
                 body:
-`# New cape (possibly?)
-
-A possible official Minecraft cape announcement was detected.
-
-## Minecraft article
-${title}
-
-## Official Minecraft link
-${link}
-
-## YouTube search
-${youtube}
-
----
-Automatically detected by the Minecraft cape tracker.`
-              });
-
-
-              break;
-            }
+  "# New cape (possibly?)\n\n" +
+  "A possible official Minecraft cape announcement was detected.\n\n" +
+  "Minecraft news link: " + link + "\n\n" +
+  "YouTube tutorial link: " + youtube + "\n\n" +
+  "---\n" +
+  "Automatically detected by the Minecraft cape tracker."
