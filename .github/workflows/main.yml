@@ -22,6 +22,9 @@ jobs:
 
             const rssURL = "https://www.minecraft.net/en-us/feeds/community-content/rss";
 
+            const readableNewsURL =
+              "https://www.minecraft.net/en-us/articles";
+
             const keywords = [
               "cape",
               "twitch drop",
@@ -152,6 +155,8 @@ jobs:
                     "",
                     "YouTube tutorial link: " + youtube,
                     "",
+                    "Source checked: Minecraft.net official news",
+                    "",
                     "Checked at: " + new Date().toISOString(),
                     "",
                     "---",
@@ -183,7 +188,7 @@ jobs:
                   keywords.join(", "),
                   "",
                   "Source checked:",
-                  rssURL,
+                  "Minecraft.net official news: " + readableNewsURL,
                   "",
                   "Checked at:",
                   new Date().toISOString(),
