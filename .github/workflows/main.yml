@@ -190,6 +190,8 @@ jobs:
                   "Source checked:",
                   "Minecraft.net official news: " + readableNewsURL,
                   "",
+                  "Checked https://www.minecraft.net/en-us/feeds/community-content/rss",
+                  "",
                   "Checked at:",
                   new Date().toISOString(),
                   "",
