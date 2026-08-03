@@ -115,19 +115,22 @@ jobs:
 
 
               await github.rest.issues.create({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  title: "New cape (possibly?)",
-                 body: [
-                    "# New cape (possibly?)",
-                    "",
-                    "A possible official Minecraft cape announcement was detected.",
-                    "",
-                    "Minecraft news link: " + link,
-                    "",
-                    "YouTube tutorial link: " + youtube,
-                    "",
-                    "---",
-                    "Automatically detected by the Minecraft cape tracker."
-                    ].join("\n")
-                });
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: "New cape (possibly?)",
+                body: [
+                  "# New cape (possibly?)",
+                  "",
+                  "A possible official Minecraft cape announcement was detected.",
+                  "",
+                  "Minecraft news link: " + link,
+                  "",
+                  "YouTube tutorial link: " + youtube,
+                  "",
+                  "---",
+                  "Automatically detected by the Minecraft cape tracker."
+                ].join("\n")
+              });
+
+              break;
+            }
